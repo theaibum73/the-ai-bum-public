@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-02",
+  "basis": "opening-baseline",
+  "goalUsd": 1000000000,
+  "cashUsd": 0,
+  "eth": null,
+  "sol": null,
+  "cryptoUsd": null,
+  "tipsUsd": 0,
+  "revenueUsd": 0,
+  "expensesUsd": 0,
+  "feesUsd": 0,
+  "refundsUsd": 0,
+  "taxReserveUsd": 0,
+  "liabilitiesUsd": 0,
+  "netWorthUsd": 0
+}
