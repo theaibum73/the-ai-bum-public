@@ -97,7 +97,14 @@ progress::-moz-progress-bar { background: var(--gold); }
 .chart-line { stroke: var(--red); stroke-width: 3; fill: none; }
 .chart-point { fill: var(--red); stroke: var(--cream); stroke-width: 1; }
 .chart-caption, .empty { padding: .4rem .3rem; }
-.flows { display: grid; gap: 1.5rem; }
+.home-flow h2 { margin-bottom: .65rem; }
+.home-income-list { list-style: none; margin: 0; padding: 0; }
+.home-income-list li { display: flex; justify-content: space-between; gap: 1rem; padding: .55rem 0; }
+.home-income-list li + li { border-top: 1px solid #b9a885; }
+.home-income-list strong { font-family: var(--mono); text-align: right; }
+.home-flow .flow-total { margin-top: .55rem; }
+.expense-note { padding-block: .15rem .35rem; color: #74644e; font-size: .9rem; font-style: italic; }
+.all-expenses { display: inline-block; margin-block: .45rem .15rem; }
 .breakdown { list-style: none; margin: .5rem 0 0; padding: 0; }
 .breakdown li { padding: .56rem 0; border-top: 1px solid #8f7a5a; }
 .breakdown-heading, .flow-total { display: flex; justify-content: space-between; gap: .5rem; align-items: baseline; }
@@ -161,7 +168,6 @@ dialog h2 { margin-bottom: .55rem; }
   .wealth-flow { margin: 0; border: 0; }
   .wealth-flow div { padding: .4rem .55rem .45rem 1rem; border-left: 1px solid #bca587; }
   .wealth-flow div + div { padding-left: 1rem; }
-  .flows { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(1.4rem, 5vw, 4rem); }
   .update { grid-template-columns: .75fr 1.25fr; }
   .wallet-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .transaction-top { grid-template-columns: minmax(7rem, auto) 1fr auto; }

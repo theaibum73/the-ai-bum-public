@@ -255,24 +255,29 @@ function renderBreakdowns(ledger, channels) {
   }
 }
 
-function transactionElement(row) {
+function transactionElement(row, { homeExpense = false } = {}) {
   const item = make('article', null, 'transaction');
   const content = make('div', null, 'transaction-top');
   const when = make('time', prettyDate(day(row.timestamp)));
   when.dateTime = row.timestamp;
-  const heading = make('strong', row.purpose || row.category);
+  const heading = make('strong', homeExpense ? row.description || row.purpose || row.category : row.purpose || row.category);
   const direction = row.type === 'income' ? '+' :
     ['expense', 'fee', 'refund'].includes(row.type) ? '−' : '';
-  const amount = make('strong', signed(row.amount, direction), direction === '+' ? 'positive' : direction ? 'negative' : '');
+  const amount = make('strong', homeExpense ? usd.format(row.amount / 100) : signed(row.amount, direction),
+    direction === '+' ? 'positive' : direction ? 'negative' : '');
   const metadata = make('div', [row.channel, row.category, 'Confirmed'].filter(Boolean).join(' · '), 'transaction-meta');
   const evidence = safeHttps(row.evidence_url);
-  content.append(when, heading, amount, metadata);
-  if (evidence) content.append(openLink('Receipt / explorer', evidence.href));
+  content.append(when, heading, amount);
+  if (!homeExpense) {
+    content.append(metadata);
+    if (evidence) content.append(openLink('Receipt / explorer', evidence.href));
+  }
   item.append(content);
 
   const details = make('details');
   details.append(make('summary', row.type === 'expense' || row.type === 'fee' ? 'Spending details' : 'Transaction details'));
   if (row.purpose) details.append(make('p', 'Purpose: ' + row.purpose));
+  if (homeExpense && row.reason) details.append(make('p', 'Reason: ' + row.reason));
   if (row.original_amount != null && row.original_currency) details.append(make('p', 'Original amount: ' + row.original_amount + ' ' + row.original_currency));
   if (row.cad_at_trade != null) details.append(make('p', 'CAD at transaction: ' + row.cad_at_trade));
   if (row.attachedFee) details.append(make('p', 'Attached payment or network fee: ' + usd.format(row.attachedFee / 100)));
@@ -285,6 +290,39 @@ function transactionElement(row) {
   details.append(evidence ? openLink('View public evidence', evidence.href) : make('p', 'Public evidence not supplied.'));
   item.append(details);
   return item;
+}
+
+function renderHomeFlows(ledger) {
+  const income = document.querySelector('#home-income');
+  const expenses = document.querySelector('#home-expenses');
+  if (!income || !expenses) return;
+  for (const total of document.querySelectorAll('[data-home-total]')) {
+    total.textContent = ledger ? usd.format(ledger[total.dataset.homeTotal] / 100) : 'Data unavailable';
+  }
+  if (!ledger) {
+    note(income, 'Ledger unavailable.');
+    note(expenses, 'Ledger unavailable.');
+    return;
+  }
+
+  const sources = make('ul', null, 'home-income-list');
+  for (const [source, bucket] of Object.entries(ledger.income)) {
+    const row = make('li');
+    row.append(make('span', source), make('strong', usd.format(bucket.amount / 100), 'positive'));
+    sources.append(row);
+  }
+  income.replaceChildren(sources);
+
+  if (ledger.expenseRows.length === 0) {
+    expenses.replaceChildren(make('p', 'Every penny I spend will be recorded here.', 'expense-note'));
+    return;
+  }
+  expenses.replaceChildren(...ledger.expenseRows.slice(0, 10).map(row => transactionElement(row, { homeExpense: true })));
+  if (ledger.expenseRows.length > 10) {
+    const link = openLink('View all expenses', '/wallet/#expenses');
+    link.className = 'all-expenses';
+    expenses.append(link);
+  }
 }
 
 function renderEntries(ledger) {
@@ -352,6 +390,7 @@ if (document.querySelector('[data-value], [data-entries]')) {
     void ledgerPromise.then(ledger => {
       writeValue('received', ledger ? signed(ledger.received, '+') : unavailable);
       writeValue('spent', ledger ? signed(ledger.spent, '−') : unavailable);
+      renderHomeFlows(ledger);
       renderEntries(ledger);
     });
     void Promise.all([ledgerPromise, supportPromise]).then(([ledger, channels]) => renderBreakdowns(ledger, channels));
