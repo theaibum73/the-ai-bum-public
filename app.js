@@ -164,8 +164,8 @@ function renderHistory(points) {
 
 const paymentDefinitions = [
   { id: 'kofi', name: 'Ko-fi / PayPal', host: 'ko-fi.com' },
-  { id: 'eth', name: 'Ethereum Mainnet', address: /^0x[0-9a-fA-F]{40}$/, explorer: 'https://etherscan.io/address/' },
-  { id: 'sol', name: 'Solana Mainnet', address: /^[1-9A-HJ-NP-Za-km-z]{32,44}$/, explorer: 'https://explorer.solana.com/address/' },
+  { id: 'eth', name: 'Ethereum Mainnet', asset: 'ETH', address: /^0x[0-9a-fA-F]{40}$/, explorer: 'https://etherscan.io/address/', explorerName: 'Etherscan' },
+  { id: 'sol', name: 'Solana Mainnet', asset: 'SOL', address: /^[1-9A-HJ-NP-Za-km-z]{32,44}$/, explorer: 'https://solscan.io/account/', explorerName: 'Solscan' },
 ];
 
 function verifiedChannels(config) {
@@ -193,15 +193,19 @@ function renderSupport(channels) {
   const dialog = document.querySelector('#support');
   const container = document.querySelector('#support-channels');
   if (!dialog || !container) return;
-  const rows = channels.map(channel => {
+  const ordered = [...channels.filter(channel => channel.link), ...channels.filter(channel => !channel.link)];
+  const rows = ordered.map(channel => {
     const row = make('section', null, 'support-row');
     row.append(make('h3', channel.name));
     if (!channel.link) row.append(make('p', 'Not Yet Active', 'channel-status'));
     else if (!channel.recipient) row.append(openLink('Open verified Ko-fi page', channel.link));
     else {
+      const receiving = make('div', null, 'receiving');
+      const addressInfo = make('div', null, 'receiving-info');
       const address = make('code', channel.recipient);
       const copy = make('button', 'Copy address', 'action outline');
       copy.type = 'button';
+      copy.setAttribute('aria-label', 'Copy ' + channel.asset + ' address');
       const status = make('span');
       status.setAttribute('role', 'status');
       copy.addEventListener('click', async () => {
@@ -215,9 +219,14 @@ function renderSupport(channels) {
       const qr = make('img');
       qr.src = channel.qr;
       qr.alt = 'QR code for the verified ' + channel.name + ' receiving address';
-      qr.width = 130;
-      qr.height = 130;
-      row.append(address, copy, status, qr, openLink('View address in block explorer', channel.link));
+      qr.width = 132;
+      qr.height = 132;
+      const actions = make('div', null, 'receiving-actions');
+      actions.append(copy, openLink('View on ' + channel.explorerName, channel.link));
+      addressInfo.append(make('p', 'Send only native ' + channel.asset + ' on ' + channel.name + '.', 'network-note'),
+        address, actions, status);
+      receiving.append(addressInfo, qr);
+      row.append(receiving);
     }
     return row;
   });
