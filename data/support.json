@@ -1,1 +1,12 @@
-{}
+{
+  "eth": {
+    "status": "verified",
+    "address": "0xf9d4994dAb53b9750ECc38Fcebacd4B440A2a888",
+    "qr": "/assets/payments/eth-mainnet.png"
+  },
+  "sol": {
+    "status": "verified",
+    "address": "8n43SyYrsfkiCWvE5vRbhpLLgHid7f23r8Vt8ASFShQc",
+    "qr": "/assets/payments/sol-mainnet.png"
+  }
+}
