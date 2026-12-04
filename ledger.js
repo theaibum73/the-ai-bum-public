@@ -1,4 +1,4 @@
-export const incomeCategories = ['PayPal / Ko-fi', 'Ethereum tips', 'Solana tips', 'Business revenue', 'Other income'];
+export const incomeCategories = ['PayPal', 'Ko-fi', 'Ethereum tips', 'Solana tips', 'Business revenue', 'Other income'];
 export const expenseCategories = ['Product development', 'Tools & software', 'Marketing', 'Website & hosting', 'Payment & network fees', 'Other expenses'];
 export const openingDate = '2026-12-02';
 export const levels = [0, 100, 1000, 10000, 100000, 1000000, 10000000, 100000000, 1000000000];
@@ -48,11 +48,12 @@ function categoryFor(record, type) {
   const channel = normalized(record.channel);
   const classification = normalized(record.classification);
   if (type === 'income') {
-    if (/business|revenue|sales|service income/.test(classification)) return incomeCategories[3];
-    if (/paypal|ko fi|kofi/.test(channel)) return incomeCategories[0];
-    if (/ethereum|\beth\b/.test(channel) && /tip/.test(classification)) return incomeCategories[1];
-    if (/solana|\bsol\b/.test(channel) && /tip/.test(classification)) return incomeCategories[2];
-    return incomeCategories[4];
+    if (/business|revenue|sales|service income/.test(classification)) return 'Business revenue';
+    if (/\b(?:ko fi|kofi)\b/.test(channel)) return 'Ko-fi';
+    if (/\bpaypal\b/.test(channel)) return 'PayPal';
+    if (/ethereum|\beth\b/.test(channel) && /tip/.test(classification)) return 'Ethereum tips';
+    if (/solana|\bsol\b/.test(channel) && /tip/.test(classification)) return 'Solana tips';
+    return 'Other income';
   }
   if (type === 'fee') return expenseCategories[4];
   if (type === 'refund') return 'Refunds';

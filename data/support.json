@@ -1,4 +1,12 @@
 {
+  "paypal": {
+    "status": "verified",
+    "url": "https://www.paypal.com/ncp/payment/TC33QDL58EJW2"
+  },
+  "kofi": {
+    "status": "verified",
+    "url": "https://ko-fi.com/theaibum"
+  },
   "eth": {
     "status": "verified",
     "address": "0xf9d4994dAb53b9750ECc38Fcebacd4B440A2a888",

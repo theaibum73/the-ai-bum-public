@@ -1,5 +1,5 @@
 import { day, validDate, localDate, levels, levelNames, openingDate, getLevel, money, usd, prettyDate,
-  summarize, matches, verifiedHistory, safeHttps, incomeCategories } from './ledger.js';
+  summarize, matches, verifiedHistory, safeHttps } from './ledger.js';
 
 const writeValue = (key, value) => document.querySelectorAll('[data-value="' + key + '"]').forEach(el => { el.textContent = value; });
 const make = (name, text, className) => {
@@ -163,9 +163,10 @@ function renderHistory(points) {
 }
 
 const paymentDefinitions = [
-  { id: 'kofi', name: 'Ko-fi / PayPal', host: 'ko-fi.com' },
-  { id: 'eth', name: 'Ethereum Mainnet', asset: 'ETH', address: /^0x[0-9a-fA-F]{40}$/, explorer: 'https://etherscan.io/address/', explorerName: 'Etherscan' },
-  { id: 'sol', name: 'Solana Mainnet', asset: 'SOL', address: /^[1-9A-HJ-NP-Za-km-z]{32,44}$/, explorer: 'https://solscan.io/account/', explorerName: 'Solscan' },
+  { id: 'paypal', name: 'PayPal', category: 'PayPal', hosts: ['www.paypal.com', 'paypal.com'], path: /^\/ncp\/payment\/[a-zA-Z0-9]+\/?$/, button: 'Tip directly with PayPal' },
+  { id: 'kofi', name: 'Ko-fi', category: 'Ko-fi', hosts: ['ko-fi.com'], path: /^\/[a-zA-Z0-9_-]+\/?$/, button: 'Tip on Ko-fi' },
+  { id: 'eth', name: 'Ethereum Mainnet', category: 'Ethereum tips', asset: 'ETH', address: /^0x[0-9a-fA-F]{40}$/, explorer: 'https://etherscan.io/address/', explorerName: 'Etherscan' },
+  { id: 'sol', name: 'Solana Mainnet', category: 'Solana tips', asset: 'SOL', address: /^[1-9A-HJ-NP-Za-km-z]{32,44}$/, explorer: 'https://solscan.io/account/', explorerName: 'Solscan' },
 ];
 
 function verifiedChannels(config) {
@@ -174,7 +175,8 @@ function verifiedChannels(config) {
     if (entry?.status !== 'verified') return definition;
     if (!definition.address) {
       const link = safeHttps(entry.url);
-      return link?.hostname === definition.host && link.pathname.length > 1 ? { ...definition, link } : definition;
+      return link && !link.port && definition.hosts.includes(link.hostname) && definition.path.test(link.pathname)
+        ? { ...definition, link } : definition;
     }
     const qr = /^\/assets\/payments\/[a-zA-Z0-9_-]+\.(?:png|webp)$/.test(entry.qr ?? '') ? entry.qr : null;
     return typeof entry.address === 'string' && definition.address.test(entry.address) && qr
@@ -193,12 +195,16 @@ function renderSupport(channels) {
   const dialog = document.querySelector('#support');
   const container = document.querySelector('#support-channels');
   if (!dialog || !container) return;
-  const ordered = [...channels.filter(channel => channel.link), ...channels.filter(channel => !channel.link)];
-  const rows = ordered.map(channel => {
+  const rows = channels.map(channel => {
     const row = make('section', null, 'support-row');
     row.append(make('h3', channel.name));
     if (!channel.link) row.append(make('p', 'Not Yet Active', 'channel-status'));
-    else if (!channel.recipient) row.append(openLink('Open verified Ko-fi page', channel.link));
+    else if (!channel.recipient) {
+      row.classList.add('support-featured');
+      const tipLink = openLink(channel.button, channel.link);
+      tipLink.classList.add('action', 'support-callout');
+      row.append(tipLink);
+    }
     else {
       const receiving = make('div', null, 'receiving');
       const addressInfo = make('div', null, 'receiving-info');
@@ -234,7 +240,7 @@ function renderSupport(channels) {
 }
 
 function renderBreakdowns(ledger, channels) {
-  const inactive = new Set(incomeCategories.slice(0, 3).filter((_, index) => !channels[index].link));
+  const inactive = new Set(channels.filter(channel => !channel.link).map(channel => channel.category));
   for (const container of document.querySelectorAll('[data-breakdown]')) {
     if (!ledger) { note(container, 'Ledger unavailable.'); continue; }
     const income = container.dataset.breakdown === 'income';
