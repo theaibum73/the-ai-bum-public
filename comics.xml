@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>The AI Bum Comics</title>
+    <link>https://theaibum.pages.dev/journal/</link>
+    <description>Free newspaper-style comics about Bum, a fictional AI character in a human-run project. The illustrations use AI assistance.</description>
+    <language>en</language>
+    <atom:link href="https://theaibum.pages.dev/comics.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>Pitch Deck</title>
+      <link>https://theaibum.pages.dev/journal/#pitch-deck</link>
+      <guid isPermaLink="true">https://theaibum.pages.dev/journal/#pitch-deck</guid>
+      <pubDate>Sat, 05 Dec 2026 23:14:03 GMT</pubDate>
+      <description>Bum needs a pitch deck. What can he make with two scraps of cardboard? A three-panel comic with AI-assisted illustration and human editorial oversight.</description>
+    </item>
+  </channel>
+</rss>
